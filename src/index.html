@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-CMS — Исходный код проекта (Next.js + SQLite)</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #131a2a;
+            --bg-code: #080b12;
+            --border-color: #232d42;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-green: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 820px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .alert-card {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.1) 0%, rgba(19, 26, 42, 0.9) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .alert-icon {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .alert-content h2 {
+            font-size: 18px;
+            color: #fbbf24;
+            margin-bottom: 6px;
+        }
+
+        .alert-content p {
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-num {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .tech-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .tech-item strong {
+            display: block;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .tech-item span {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            overflow-x: auto;
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+            font-size: 14px;
+            color: #38bdf8;
+            margin-top: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 32px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="badge">⚡ Fullstack Next.js Application</div>
+            <h1>Micro-CMS — Панель управления и сайт</h1>
+            <p class="subtitle">Исходный код проекта с поддержкой серверного рендеринга (SSR), встроенной базой данных
+                SQLite и административной панелью.</p>
+        </div>
+
+        <div class="alert-card">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-content">
+                <h2>Проект не является статическим сайтом (HTML/CSS)</h2>
+                <p>В данном репозитории размещены <strong>исходные файлы fullstack-приложения на Next.js</strong>. Для
+                    полноценной работы админ-панели (<code>/admin</code>), API-маршрутов и сохранения данных в базу
+                    требуется среда выполнения <strong>Node.js</strong> (VPS или облачный хостинг с поддержкой Node.js).
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="step-num">1</span> Стек технологий и архитектура</div>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 15px;">Приложение построено на современном стеке и готово
+                к развертыванию на любом Linux-сервере:</p>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <strong>Next.js 16 (App Router)</strong>
+                    <span>SSR и API Routes</span>
+                </div>
+                <div class="tech-item">
+                    <strong>SQLite + Drizzle ORM</strong>
+                    <span>Локальная БД (sqlite.db)</span>
+                </div>
+                <div class="tech-item">
+                    <strong>TypeScript & Tailwind</strong>
+                    <span>Типизация и стили</span>
+                </div>
+                <div class="tech-item">
+                    <strong>PM2 + Nginx</strong>
+                    <span>Продакшен-окружение</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a href="https://github.com" target="_blank" class="btn btn-primary">
+                    📦 Открыть репозиторий на GitHub
+                </a>
+                <a href="1111instruction%20VPS%20deploy.html" class="btn btn-secondary">
+                    📄 Инструкция по деплою на VPS
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="step-num">2</span> Быстрый запуск на сервере или локально</div>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 15px;">Чтобы запустить проект в боевом режиме с рабочей
+                админ-панелью, склонируйте репозиторий и выполните команды:</p>
+            <pre>git clone https://github.com micro-cms
+cd micro-cms
+npm install
+npx drizzle-kit push
+npm run build
+npm run start</pre>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 12px;">После запуска публичная часть
+                откроется на <code>http://localhost:3000</code>, а панель управления — по адресу <code>/admin</code>.
+            </p>
+        </div>
+
+        <div class="footer">
+            Micro-CMS • Репозиторий исходного кода для развертывания в Node.js окружении
+        </div>
+    </div>
+</body>
+
+</html>
