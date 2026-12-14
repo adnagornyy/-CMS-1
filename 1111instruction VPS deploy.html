@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>⚡ Скоростной деплой Micro-CMS на боевой VPS</title>
+    <style>
+      :root {
+        --bg: #0f141c;
+        --card-bg: #1e2530;
+        --text: #abb2bf;
+        --text-light: #ffffff;
+        --accent: #00e676;
+        --accent-blue: #00b0ff;
+        --code-bg: #0b0f14;
+        --border: #2d3748;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 40px 20px;
+        margin: 0;
+      }
+      .wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+      }
+      h1 {
+        color: var(--text-light);
+        font-size: 2.2rem;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .subtitle {
+        color: var(--accent-blue);
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+      }
+      .badge {
+        background-color: rgba(0, 230, 118, 0.1);
+        color: var(--accent);
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        border: 1px solid rgba(0, 230, 118, 0.2);
+      }
+      .step {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        position: relative;
+      }
+      .step-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        margin-bottom: 15px;
+      }
+      .step-title {
+        font-size: 1.25rem;
+        color: var(--text-light);
+        font-weight: 600;
+      }
+      .step-time {
+        font-size: 0.85rem;
+        color: #636e72;
+      }
+      p {
+        margin: 0 0 12px 0;
+      }
+      ul {
+        margin: 0 0 15px 0;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      pre {
+        background-color: var(--code-bg);
+        border: 1px solid var(--border);
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 15px 0 0 0;
+      }
+      code {
+        font-family: "Fira Code", Consolas, Monaco, monospace;
+        color: #e06c75;
+        font-size: 0.95rem;
+      }
+      .cmd-block code {
+        color: var(--accent);
+      }
+      .important {
+        background-color: rgba(255, 177, 66, 0.08);
+        border-left: 4px solid #ffb142;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 15px 0;
+        color: #f5da9e;
+      }
+      .important strong {
+        color: #ffb142;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <h1>⚡ Скоростной деплой Micro-CMS</h1>
+      <div class="subtitle">
+        Инструкция по развертыванию Next.js + SQLite + Drizzle + PM2 + Nginx на
+        чистом VPS (Ubuntu)
+      </div>
+
+      <!-- Шаг 1 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">
+            Шаг 1. Автоматическая установка всего ПО окружения
+          </div>
+          <div class="step-time">⏱️ Время выполнения: 1 мин</div>
+        </div>
+        <p>
+          Подключитесь к новому серверу под пользователем <code>root</code>.
+          Скопируйте этот блок команд целиком, вставьте в консоль и нажмите
+          <strong>Enter</strong>. Он сам накатит Node.js, компиляторы для базы
+          данных, Nginx и настроит PM2:
+        </p>
+        <pre
+          class="cmd-block"
+        ><code>curl -fsSL https://nodesource.com | sudo -E bash - && apt update
+apt install -y nodejs npm build-essential nginx
+npm install pm2 -g && pm2 startup systemd -u root --hp /root
+mkdir -p /var/www/micro-cms && cd /var/www/micro-cms</code></pre>
+      </div>
+
+      <!-- Шаг 2 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">Шаг 2. Загрузка исходного кода проекта</div>
+          <div class="step-time">⏱️ Время выполнения: 1.5 мин</div>
+        </div>
+        <p>
+          Откройте <strong>WinSCP</strong>, подключитесь к вашему новому серверу
+          под пользователем <code>root</code> и перейдите в созданную папку
+          <code>/var/www/micro-cms</code>.
+        </p>
+        <p>Перетащите туда файлы проекта с вашего локального компьютера.</p>
+        <div class="important">
+          <strong>⚠️ КРИТИЧЕСКИ ВАЖНО!</strong> Не копируйте папки
+          <code>node_modules</code> и <code>.next</code>. Они должны собраться в
+          чистой среде Linux. Файл базы данных <code>sqlite.db</code> переносите
+          только если вам нужно сохранить локальный контент, иначе Drizzle
+          создаст его с нуля сам.
+        </div>
+      </div>
+
+      <!-- Шаг 3 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">
+            Шаг 3. Зависимости, миграции базы данных и сборка
+          </div>
+          <div class="step-time">⏱️ Время выполнения: 1 мин</div>
+        </div>
+        <p>
+          Убедитесь, что в консоли вы находитесь в папке проекта (<code
+            >cd /var/www/micro-cms</code
+          >). Запустите этот блок команд для финального развертывания:
+        </p>
+        <pre class="cmd-block"><code>npm install
+npm run build
+npx drizzle-kit push
+pm2 start npm --name "micro-cms" -- start && pm2 save</code></pre>
+        <p style="margin-top: 15px">
+          Проект запустился на внутреннем порту <code>3000</code> и находится
+          под круглосуточным контролем PM2.
+        </p>
+      </div>
+
+      <!-- Шаг 4 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">Шаг 4. Настройка Nginx под боевой домен</div>
+          <div class="step-time">⏱️ Время выполнения: 1 мин</div>
+        </div>
+        <p>1. Откройте новый конфигурационный файл веб-сервера:</p>
+        <pre><code>nano /etc/nginx/sites-available/micro-cms</code></pre>
+        <p style="margin-top: 15px">
+          2. Вставьте шаблон конфигурации
+          <i>(замените <code>yourdomain.ru</code> на ваш купленный домен)</i>:
+        </p>
+        <pre><code>server {
+    listen 80;
+    server_name yourdomain.ru www.yourdomain.ru;
+
+    client_max_body_size 20M; # Лимит загрузки картинок в CMS
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre>
+        <p style="margin-top: 15px">
+          Сохраните файл (<strong>Ctrl + O -> Enter</strong>) и закройте
+          (<strong>Ctrl + X</strong>).
+        </p>
+        <p style="margin-top: 15px">
+          3. Активируйте сайт и перезапустите Nginx:
+        </p>
+        <pre
+          class="cmd-block"
+        ><code>ln -s /etc/nginx/sites-available/micro-cms /etc/nginx/sites-enabled/
+rm /etc/nginx/sites-enabled/default
+nginx -t && systemctl restart nginx</code></pre>
+      </div>
+
+      <!-- Шаг 5 (Бонус) -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">
+            Шаг 5. Получение бесплатного SSL-сертификата (HTTPS)
+          </div>
+          <div class="step-time">⏱️ Время выполнения: 30 сек</div>
+        </div>
+        <p>
+          Защитите админку и сайт шифрованием. Выпустим бесплатный SSL «замочек»
+          Let's Encrypt, который сам перепишет конфиг Nginx на безопасный порт:
+        </p>
+        <pre
+          class="cmd-block"
+        ><code>apt install -y certbot python3-certbot-nginx
+certbot --nginx -d yourdomain.ru -d www.yourdomain.ru</code></pre>
+        <div
+          class="note"
+          style="margin-top: 15px; font-size: 0.9rem; color: #a6e3a1"
+        >
+          ✓ Готово! Теперь ваша Micro-CMS полностью защищена, работает в фоне
+          24/7 и доступна всему миру по вашему домену через HTTPS.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

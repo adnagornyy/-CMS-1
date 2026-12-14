@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>⚡ Скоростной деплой Micro-CMS на боевой VPS</title>
+    <style>
+      :root {
+        --bg: #0f141c;
+        --card-bg: #1e2530;
+        --text: #abb2bf;
+        --text-light: #ffffff;
+        --accent: #00e676;
+        --accent-blue: #00b0ff;
+        --code-bg: #0b0f14;
+        --border: #2d3748;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 40px 20px;
+        margin: 0;
+      }
+      .wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+      }
+      h1 {
+        color: var(--text-light);
+        font-size: 2.2rem;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .subtitle {
+        color: var(--accent-blue);
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+      }
+      .badge {
+        background-color: rgba(0, 230, 118, 0.1);
+        color: var(--accent);
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        border: 1px solid rgba(0, 230, 118, 0.2);
+      }
+      .step {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        position: relative;
+      }
+      .step-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        margin-bottom: 15px;
+      }
+      .step-title {
+        font-size: 1.25rem;
+        color: var(--text-light);
+        font-weight: 600;
+      }
+      .step-time {
+        font-size: 0.85rem;
+        color: #636e72;
+      }
+      p {
+        margin: 0 0 12px 0;
+      }
+      ul {
+        margin: 0 0 15px 0;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      pre {
+        background-color: var(--code-bg);
+        border: 1px solid var(--border);
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 15px 0 0 0;
+        position: relative;
+      }
+      code {
+        font-family: "Fira Code", Consolas, Monaco, monospace;
+        color: #e06c75;
+        font-size: 0.95rem;
+      }
+      .cmd-block code {
+        color: var(--accent);
+      }
+      .important {
+        background-color: rgba(255, 177, 66, 0.08);
+        border-left: 4px solid #ffb142;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 15px 0;
+        color: #f5da9e;
+      }
+      .important strong {
+        color: #ffb142;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #2c3545;
+        border: 1px solid var(--border);
+        color: var(--text-light);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .copy-btn:hover {
+        background: #3a4659;
+      }
+      .success-btn {
+        background: var(--accent) !important;
+        color: #000 !important;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <h1>⚡ Скоростной деплой Micro-CMS</h1>
+      <div class="subtitle">
+        Инструкция по развертыванию Next.js + SQLite + Drizzle + PM2 + Nginx на
+        чистом VPS (Ubuntu 26.04/22.04)
+      </div>
+
+      <!-- ВВОДНЫЙ БЛОК -->
+      <div class="step" style="border-left: 4px solid var(--accent-blue)">
+        <p>
+          Параметры окружения настроены под конфигурацию
+          <strong>Promo (1 vCPU, 2 GB RAM)</strong> на хостинге AdminVPS. Данные
+          базы данных сохраняются в корневом файле <code>sqlite.db</code>, а
+          медиафайлы — локально в папке <code>public/uploads</code> сервера.
+        </p>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">Шаг 1. Удаленное подключение по SSH</div>
+          <div class="step-time">⏱ ~1 мин</div>
+        </div>
+        <p>
+          Запусти подготовленную виртуалку в VMware, узнай её IP-адрес через
+          консоль командой <code>ip a</code> и выполни подключение со своего
+          основного рабочего компьютера:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code1')">Копировать</button><code id="code1">ssh admin@192.168.1.45</code></pre>
+        <div class="important">
+          <strong>Внимание!</strong> Обязательно замените <code>admin</code> на
+          имя своего пользователя Ubuntu, а <code>192.168.1.45</code> — на
+          фактический IP-адрес вашей виртуалки.
+        </div>
+      </div>
+
+      <!-- ШАГ 2 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">Шаг 2. Обновление списков пакетов ОС</div>
+          <div class="step-time">⏱ ~1 мин</div>
+        </div>
+        <p>
+          Перед установкой любого софта обновите системные индексы пакетов
+          Ubuntu до актуального состояния:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code2')">Копировать</button><code id="code2">sudo apt update && sudo apt upgrade -y</code></pre>
+      </div>
+
+      <!-- ШАГ 3 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">
+            Шаг 3. Развертывание Node.js, PM2 и веб-сервера Nginx
+          </div>
+          <div class="step-time">⏱ ~2 мин</div>
+        </div>
+        <p>
+          Установите среду выполнения Node.js и веб-сервер Nginx базовыми
+          командами пакетного менеджера:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code3')">Копировать</button><code id="code3">sudo apt install nodejs npm nginx -y</code></pre>
+        <p style="margin-top: 15px">
+          Установите глобально менеджер процессов <strong>PM2</strong>. Он
+          необходим для фоновой диспетчеризации приложения 24/7:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code4')">Копировать</button><code id="code4">sudo npm install pm2 -g</code></pre>
+      </div>
+
+      <!-- ШАГ 4 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">
+            Шаг 4. Клонирование репозитория и продакшен-сборка
+          </div>
+          <div class="step-time">⏱ ~3 мин</div>
+        </div>
+        <p>
+          Склонируйте код вашего проекта из приватного Git-репозитория в
+          домашнюю директорию сервера:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code5')">Копировать</button><code id="code5">git clone &lt;ссылка_на_твой_репозиторий&gt; micro-cms && cd micro-cms</code></pre>
+        <p style="margin-top: 15px">
+          Запустите установку зависимостей, примените схемы Drizzle к файлу базы
+          данных и соберите проект:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code6')">Копировать</button><code id="code6">npm install && npx drizzle-kit push && npm run build</code></pre>
+        <div class="important">
+          <strong>Рекомендация:</strong> Убедитесь, что файлы
+          <code>sqlite.db</code> и папка <code>public/uploads</code> внесены в
+          ваш локальный <code>.gitignore</code>, чтобы не затереть данные
+          клиента при последующих пушах.
+        </div>
+      </div>
+      <!-- ШАГ 5 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">Шаг 5. Фоновый запуск Next.js через PM2</div>
+          <div class="step-time">⏱ ~1 мин</div>
+        </div>
+        <p>
+          Запустите собранное продакшен-приложение Next.js в фоновом режиме на
+          внутреннем порту 3000:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code7')">Копировать</button><code id="code7">pm2 start npm --name "micro-cms" -- start</code></pre>
+      </div>
+
+      <!-- ШАГ 6 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-title">
+            Шаг 6. Настройка веб-сервера Nginx в качестве Reverse Proxy
+          </div>
+          <div class="step-time">⏱ ~2 мин</div>
+        </div>
+        <p>
+          Откройте файл стандартной конфигурации виртуального хоста Nginx через
+          текстовый редактор nano:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code8')">Копировать</button><code id="code8">sudo nano /etc/nginx/sites-available/default</code></pre>
+
+        <p style="margin-top: 15px">
+          Полностью очистите содержимое этого файла и вставьте чистую
+          прокси-конфигурацию, которая будет перенаправлять трафик с 80-го порта
+          внутрь Next.js:
+        </p>
+        <pre><button class="copy-btn" onclick="copyCmd('code9')">Копировать</button><code id="code9" style="color: #61afef;">server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}</code></pre>
+        <div class="important">
+          <strong>Памятка по Nano:</strong> Для сохранения изменений нажмите
+          комбинацию клавиш <code>Ctrl + O</code>, затем подтвердите имя файла
+          клавишей <code>Enter</code>. Для выхода из редактора нажмите
+          <code>Ctrl + X</code>.
+        </div>
+
+        <p style="margin-top: 15px">
+          Перезапустите службу Nginx для применения новых сетевых правил:
+        </p>
+        <pre
+          class="cmd-block"
+        ><button class="copy-btn" onclick="copyCmd('code10')">Копировать</button><code id="code10">sudo systemctl restart nginx</code></pre>
+      </div>
+
+      <!-- ФИНАЛЬНЫЙ БЛОК -->
+      <div
+        class="step"
+        style="
+          border: 1px solid var(--accent);
+          background-color: rgba(0, 230, 118, 0.03);
+          text-align: center;
+          padding: 40px 20px;
+        "
+      >
+        <div style="font-size: 3rem; margin-bottom: 10px">🚀</div>
+        <h2
+          style="color: var(--text-light); margin: 0 0 10px 0; font-weight: 700"
+        >
+          Деплой CMS успешно завершен!
+        </h2>
+        <p style="max-w: 600px; margin: 0 auto; font-size: 0.95rem">
+          Открывайте любой браузер и переходите по прямому IP-адресу вашей
+          виртуальной машины. Публичный сайт будет отдаваться мгновенно через
+          SSR по корневому адресу, а панель управления контентом ждет вас на
+          <code style="color: var(--accent-blue)">/admin</code>.
+        </p>
+      </div>
+    </div>
+
+    <!-- СКРИПТ КОПИРОВАНИЯ -->
+    <script>
+      function copyCmd(elementId) {
+        const codeElement = document.getElementById(elementId);
+        const textToCopy = codeElement.innerText;
+
+        navigator.clipboard
+          .writeText(textToCopy)
+          .then(() => {
+            const button = codeElement.previousElementSibling;
+            const originalText = button.innerText;
+
+            button.innerText = "Скопировано!";
+            button.classList.add("success-btn");
+
+            setTimeout(() => {
+              button.innerText = originalText;
+              button.classList.remove("success-btn");
+            }, 2000);
+          })
+          .catch((err) => {
+            console.error("Не удалось скопировать текст: ", err);
+          });
+      }
+    </script>
+  </body>
+</html>
